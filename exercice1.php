@@ -12,11 +12,16 @@
      3 instances crées en utilisant le constructeur par défaut 
      3 instances en utilisant le constructeur d'initialisation
 8 . afficher la liste des produits dans une table HTML : avec les boutons d'actions : edit , delete et show*/
+$showProduit = null;
+$editIndex = -1;
+$deleteIndex=-1;
 
+$produits=[];
 class Produit{
     //q1. définir les attributs privés
     private $nom;
     private $prix;
+    
     //définir les constructeurs
     public function __construct($n="default",$p=1){
         $this->nom=$n;
@@ -30,6 +35,16 @@ class Produit{
     public function getPrix(){
 
     return $this->prix;
+    }
+
+    //les seters 
+    public function setNom($n){
+
+    $this->nom=$n;
+    }
+    public function setPrix($p){
+
+    $this->prix=$p;
     }
     
     //définir la méthode afficherProduit
@@ -48,6 +63,7 @@ class Produit{
 
 }
 
+
 /*$p=new Produit("pomme","15");
 $p->afficherProduit();
 echo "<br/>le taux TVA est : ".$p->CalculerTVA()."<br/>";
@@ -62,17 +78,37 @@ for($i=0;$i<6;$i++){
         $p=new Produit();
          array_push($produits,$p);
     }
+
+
 }
 
 
-$deleteIndex=-1;
+
+//gérer les clic
 if(isset($_GET['delete'])){
     $deleteIndex=$_GET['delete'];
    unset($produits[$deleteIndex]);
     $produits=array_values($produits);
-
+    
     
 }
+if(isset($_GET['show'])){
+    $index = $_GET['show'];
+    if(isset($produits[$index])){
+        $showProduit = $produits[$index];
+    }
+}
+
+if(isset($_GET['edit'])){
+    $editIndex = $_GET['edit'];
+}
+if(isset($_POST['update'])){
+    $index = $_POST['index'];
+    $produits[$index]->setNom($_POST['nom']);
+    $produits[$index]->setPrix($_POST['prix']);
+    $editIndex = -1;
+}
+
 
 
 
@@ -93,6 +129,16 @@ if(isset($_GET['delete'])){
 </head>
 <body>
      <div class="container p-4 my-3">
+        <div class="my-3">
+            <?php if($editIndex != -1): ?>
+                <form method="POST" class="mb-3">
+                    <input type="hidden" name="index" value="<?= $editIndex ?>">
+                    <input type="text" name="nom" value="<?= $produits[$editIndex]->getNom() ?>" class="form-control mb-2">
+                    <input type="number" name="prix" value="<?= $produits[$editIndex]->getPrix() ?>" class="form-control mb-2">
+                    <button type="submit" name="update" class="btn btn-primary">Modifier</button>
+                </form>
+            <?php endif; ?>
+        </div>
         <form action=""></form>
         <hr>
         <table class="mt-4 table table-striped">
@@ -102,7 +148,9 @@ if(isset($_GET['delete'])){
               if(!empty($produits)):
                  foreach($produits as $i=>$p):
                   echo "<tr><td>".$p->getNom()."</td><td>".$p->getPrix()."</td>
-                  <td><a href='?delete=$i'>Supprimer</td></tr>";
+                  <td><a class='btn btn-danger btn-sm' href='?delete=$i'>Delete</a>
+<a class='btn btn-warning btn-sm' href='?edit=$i'>Edit</a>
+<a class='btn btn-info btn-sm' href='?show=$i'>Show</a></td></tr>";
 
                  endforeach;
 
