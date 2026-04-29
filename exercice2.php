@@ -37,9 +37,7 @@ class Produit {
     }
 }
 //remplir la liste de produits
-
-$produits=$_SESSION["produits"]??[];
-
+$produits=[];
 if (count($produits)==0) {
     for ($i = 0; $i < 6; $i++) {
         if ($i < 3) {
